@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a reproducible problem with TaskbarFlow
+labels: [ bug ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve TaskbarFlow. Please report in English or 简体中文.
+        **Do not paste personal data.** `--diagnose` reports and status snapshots are designed to omit window titles and personal file names; review them before sharing.
+  - type: input
+    id: version
+    attributes:
+      label: TaskbarFlow version
+      placeholder: "1.0.3"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and build
+      description: Win+R → `winver`, or see the "Windows build" line in --diagnose
+      placeholder: "Windows 11 专业版 24H2 (build 26300)"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Taskbar transparency / appearance
+        - Smart auto-hide / visibility
+        - Control center UI (theme, language, layout)
+        - Rules / settings import-export
+        - Startup / tray / packaging
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, expected result and actual result. Mention other taskbar tools running (TranslucentTB, SmartTaskbar, ExplorerPatcher…).
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Output of `TaskbarFlow.exe --diagnose "%TEMP%\TaskbarFlow-system.txt"` (attach as a file or paste). A status snapshot from "Settings → Save status snapshot…" helps too.
+      render: text
+    validations:
+      required: false

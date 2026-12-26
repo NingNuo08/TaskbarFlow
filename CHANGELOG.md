@@ -2,6 +2,54 @@
 
 本文档记录 TaskbarFlow 各版本的主要变更。发布日期与最终条目以 GitHub Release 和随包 `先读我.txt` 为准；每个已发布版本的条目只记录该版本实际交付的内容。
 
+## [1.0.3] — 2026-12-26
+
+### 新增
+
+- **English 界面与界面语言偏好**：`settings.json` 顶层新增 `"language": "system" | "zh" | "en"`（默认 `system`；旧备份或缺少该字段按跟随系统读取，无效值拒绝导入）。「设置与诊断 → 语言 / Language」为页面第一张卡片，可选跟随系统 / 简体中文 / English，切换即时生效并持久化。导航与五页全部文本、状态与发现提示、外观组件状态 / 详情 / 缺失运行库 / 修复提示、托盘菜单与提示、消息对话框、HSV 取色器、规则编辑器、高级 JSON 对话框、错误 / 确认通知及场景 / 材质 / 显隐方式 / 退出策略 / 过滤方式 / 日志级别等选项名称全部通过 `L.S` / `L.F` 本地化；`--diagnose` 保持英文技术格式。英文说明见 `README.en.md`。
+- **自绘深色收尾**：托盘右键菜单用 `ThemeMenuColors` 随主题绘制；所有确认 / 提示（含启动阶段致命错误提示）改用自绘 `MessageDialog`（胶囊按钮、随主题）；原生 `ColorDialog` 改为自绘 HSV 取色器 `ColorPickerDialog`（色相 / 饱和度 / 明度滑杆与步进器、实时预览、Hex 输入；无滴管）。Windows 原生 `OpenFileDialog` / `SaveFileDialog` 仍跟随系统外观，不被应用主题强制变暗。
+- **启动看门狗**：外观组件启动后，若 2.5 秒内出现上游模态对话框（`#32770`）或 15 秒内仍无 `TrayWindow`，自动结束子进程并显示「外观组件被对话框阻塞」或「外观组件启动超时」与修复按钮，不再无限停在「组件启动中」。
+- **键盘滚动与焦点视觉**：主视图支持 `PageUp` / `PageDown` / `Home` / `End`（焦点在文本框时不拦截）；滚轮与自绘滚动条拖动可用；`SelectBox` 支持方向键、空格、回车与首字母跳转，下拉框与步进器消费滚轮避免同时滚页。按钮、导航、开关、下拉、滑杆、步进器获得焦点时绘制高亮描边。
+- **MSAA 可访问性**：`PillButton` / `NavButton` 暴露 `ButtonAccessible`（PushButton、DefaultAction、`DoDefaultAction` 点击）；`SwitchBox` 暴露 `SwitchAccessible`（CheckButton、Checked、默认动作切换）；`SelectBox`、`IosSlider`、`IosStepper`、`IosScrollBar` 分别报告 ComboBox、Slider、SpinButton、ScrollBar 角色；`IosListView` 使用原生 List。
+- **按系统 DPI 缩放**：主窗口与全部对话框使用 `AutoScaleMode.None`；新增 `Ui.InitDpi()` 与 `Ui.Scale` / `Ui.S()` / `Ui.SF()`，自绘度量、圆角、间距、开关、下拉、滑杆、步进器、滚动条、列表列宽、内边距与图标统一按 DPI 缩放，字体保持 point 字号。100% 布局已复核；物理 150% / 200% 显示器、混合 DPI 多屏与 PerMonitor 动态切换尚未实机验证。
+- **开发者截图与浸泡命令**：`--shots [目录]` 离屏渲染中文浅 / 深色各页、English 深色各页、规则编辑器、取色器与示例消息框；`--soak [报告]` 在 `FakeBridge` 下做 40 轮短时句柄 / 工作集浸泡。均为开发用途，不是用户功能。
+- **仓库协作材料**：新增 `README.en.md`（完整英文对应）、`.github/workflows/build.yml`、`.github/ISSUE_TEMPLATE/`（bug report / feature request / config）、`.github/PULL_REQUEST_TEMPLATE.md` 与 `SECURITY.md`（私下漏洞报告与范围）。
+
+### 修复与可靠性
+
+- **修复透明改为后台异步执行**：1.0.2 的同步修复会阻塞 UI 线程等待 Explorer（最长约 12 秒）。1.0.3 在确认后由后台线程 `TaskbarFlow repair` 执行 `RestartExplorerAndRetry`，完成时通过 `BeginInvoke` 回到 UI 线程收尾；修复期间面板暂时禁用、显示等待光标与「正在重启 Windows 资源管理器，请稍候…」提示，完成后恢复并提示成功 / 失败，避免重复操作。任务栏 / 桌面短暂消失后恢复，已打开的文件资源管理器窗口会关闭，其他程序不受影响；重启 Explorer 并自动重连的底层路径不变。修复期间保存、编辑、配置、预览入口均被拦截并提示「正在修复任务栏外观，请稍候…」。
+- **退出码 1 的修复按钮兜底**：即使预检未发现旧 `ExplorerTAP.dll` / `ExplorerHooks.dll`，子进程以退出码 1 退出时也设置 `RepairSuggested=true` 并显示「修复透明（重启资源管理器）」按钮，状态为「外观组件已退出」；其他退出码给出对应代码与排查提示。
+- **看门狗代替无限等待**：见上「启动看门狗」；若看门狗触发后重查仍检测到旧模块，详情同时指出旧模块路径。
+- **正常停止等待缩短**：关闭外观组件时等待子进程退出的时间由 1800 ms 降至 900 ms，超时再结束进程并回收 Job Object。
+
+### 优化与性能
+
+- **显隐轮询移出 UI 线程**：约 150 ms 的 `WindowsBridge.Tick` 在独立后台线程 `TaskbarFlow visibility poll` 中执行，`Host` 以 `lock(sync)` 保护 `Tick` / `Configure` / 预览 / 停止 / 异步修复等共享状态；UI 定时器只处理激活事件、预览超时、系统主题检查、状态刷新与错误提示。`Bar.Scan` 保持约 1.2 秒一次，任务栏句柄失效或找不到任务栏时 `forceScan` 让下一 tick 立即重扫。
+- **主题切换改为就地换肤**：不再销毁重建页面，遍历已缓存页面更新 `StackPanel` 背景与 `Label` 语义颜色（`Tag` 角色）并重绘，控件引用不变（自检断言主题切换复用缓存控件）。同一 1.0.3 代码下主题切换基准由 164.68 ms/次降至 23.44 ms/次。窗口隐藏时切换主题只标记 `visualDirty`，下次打开再应用；`--tray` 登录启动不预热隐藏页面。
+- **本机基准结果（1.0.3 最终版，Windows 11 专业版 build 26300、12 逻辑核；仅代表本机）**：`WindowsBridge.Tick`（智能模式、外观关闭）0.365 ms/次；`Bar.Scan` 0.866 ms/次；禁用预热的冷构建（`Navigate + DoEvents`）：智能显隐 84.62 ms、外观场景 129.40 ms、窗口规则 78.56 ms、设置与诊断 167.28 ms；命中缓存后切页（10 次均值）：概览 6.393 ms、智能显隐 6.797 ms、外观场景 6.645 ms、窗口规则 4.353 ms、设置与诊断 6.630 ms；概览↔智能显隐交替 + 重绘 + `DoEvents` 19.725 ms/次；`RefreshStatus` 0.0082 ms/次；设置页滚动仅布局移动 1.361 ms/步，滚动一步 + 重绘 + `DoEvents` 18.587 ms/次；主题切换 23.44 ms/次（10 次均值）。1.0.3 的数值高于 1.0.2 最终版（如概览切页 4.539 → 6.393 ms），来自新增语言卡片、主题化控件与对话框改造以及测试时机器负载，可用 `--bench` 复现；相对 1.0.1 的整页重建（例如外观场景 1093.8 ms）仍低一至两个数量级。原始报告：`docs/性能基准-1.0.3.txt`，对照 `docs/性能基准-1.0.2.txt` 与 `docs/性能基准-1.0.1.txt`。
+- **短时浸泡（本机，`--soak`）**：40 轮（40 次主题切换 + 200 次页面导航）前后 GDI 句柄 55 → 55（Δ0）；USER 句柄 191 → 190（Δ−1）；工作集 45.9 → 51.6 MB。报告见 `docs/浸泡测试-1.0.3.txt`。仅为 40 轮短时回归，不构成长期无泄漏保证；使用 `FakeBridge`。
+
+### 工程化
+
+- **单一版本源**：版本只在 `src/Version.cs` 的 `AppInfo.Version="1.0.3"` / `AppInfo.FileVersion="1.0.3.0"` 定义；`Program.cs` 的 `AssemblyVersion` / `AssemblyFileVersion` 引用 `AppInfo.FileVersion`，侧栏版本、`--diagnose` 首行、状态快照头等引用 `AppInfo.Version`，不再硬编码；自检断言单一版本源到达 Win32 文件版本与程序集版本。
+- **构建流程**：不再使用预编译的 `Assets/TaskbarFlow.res`（已删除）；`build.rsp` 改为 `-win32icon:Assets/TaskbarFlow.ico` 与 `-win32manifest:Assets/TaskbarFlow.manifest`，由 `csc` 依据程序集版本属性生成 Win32 `VS_VERSION_INFO`。`Build.cmd` 先运行 `sync-version.ps1` 把 `TaskbarFlow.manifest` 的 `assemblyIdentity version` 同步为 `AppInfo.FileVersion`，再执行 `"%CSC%" -out:TaskbarFlow.exe @build.rsp`；实测最终 EXE 的程序集版本、`FileVersion`、`ProductVersion` 均为 `1.0.3.0`。
+- **GitHub Actions**：`.github/workflows/build.yml` 在推送到 `main`、PR 与手动触发时于 `windows-latest` 执行 `src\Build.cmd`、`--self-test`、`--ui-self-test`，校验 `Version.cs` / EXE `FileVersion` / `ProductVersion` / manifest 身份一致，并上传测试报告 artifact；权限仅 `contents: read`。工作流是否通过以仓库 Actions 实际运行记录为准。
+- **状态快照字段**：保存快照新增 `Language: <system|zh|en> (english=<True|False>)` 以及 `repair suggested: <True|False>`（与 `Explorer restart needed` 同一行）；字段名保持英文，状态值随当前界面语言。
+
+### 验证
+
+- **自检**：最终 `--self-test` 共 **66 项 PASS**；`--ui-self-test` 共 **95 项 PASS**（含 66 项核心断言，不重复相加）。新增覆盖包括主题 / 语言偏好默认值、往返与非法值拒绝；English ↔ 简体中文切换与导航 / 窗口标题 / 选项本地化；`Ui.S` 缩放换算；单一版本源到 Win32 文件版本与程序集版本；HSV↔RGB 主色与蓝色往返；开关默认无障碍动作可切换、SelectBox 角色与选中项、Slider / Stepper / ScrollBar 角色；看门狗在上游模态对话框宽限后触发与 15 秒静默启动超时；退出码 1 未识别冲突仍显示修复按钮；异步一键修复在 UI 线程之外重启 Explorer 边界并清除警告；主题切换就地复用缓存控件；English 应用并持久化、切回中文等。记录：`docs/测试记录.txt`（95 项）、`docs/测试记录-核心.txt`（66 项）。界面自检 / 基准使用模拟边界与 `FakeBridge`。
+- **实机（Windows 11 专业版 build 26300 x64，真实 `explorer.exe`）**：1.0.3 最终构建以 `--tray` 启动后渲染组件常驻（`TranslucentTB.exe` 子进程约 74 MB 常驻内存），任务栏透明（`docs/screenshots/taskbar-transparent.png`），会话记录 `was_auto:false`。**1.0.3 未在实机再次触发旧 TAP 冲突**：旧组件残留复现、重启资源管理器后新版组件接管（TAP API v4）以及约 1 秒内自动重试的实机验证来自 1.0.2；1.0.3 的修复逻辑仅改为异步并新增看门狗 / 退出码兜底，重启 Explorer 的底层路径未改变，相关状态机由自检（模拟边界）覆盖。1.0.2 还实机验证过深色 / 浅色 / 跟随系统切换、DWM 深色标题栏与五页导航；1.0.3 界面截图由 `--shots` 离屏渲染（中文浅 / 深色、English 深色与对话框）。
+
+### 已知问题
+
+- **高 DPI 未实机验证**：物理 150% / 200% 显示器、混合 DPI 多屏与 PerMonitor 动态切换尚未验证；仅完成 100% 布局复核与 `Ui.S` 缩放自检。
+- **可访问性边界**：未用屏幕阅读器 / Narrator 做端到端人工验收；UIA 高级模式（如滑杆 `RangeValue`）未逐一验证；自绘取色器仅支持滑杆 + Hex，无滴管。
+- **可靠性验证边界**：1.0.3 的异步修复、看门狗（对话框阻塞 / 启动超时）与退出码 1 的修复按钮在自检的模拟边界中验证；未在真实 1.0.3 上重新注入旧组件或制造上游模态对话框做故障注入实机验证。已实机验证的是 1.0.2 的同一资源管理器重启修复路径与 1.0.3 的正常透明运行。
+- **系统原生文件对话框**：打开 / 保存 / 导入 / 导出 / 快照使用的 `OpenFileDialog` / `SaveFileDialog` 跟随系统外观，不随应用主题强制变暗。
+- **仍未实机验证**：Explorer 多屏实际显隐；注销再登录后的真实开机项与系统弹窗；Windows 10 x64 经典兼容路径；ExplorerPatcher、RoundedTB 组合；长期浸泡（本次仅 40 轮 / 200 次切换且使用 `FakeBridge`）。
+- 性能与浸泡数字来自单台本机；1.0.3 切页 / 冷构建高于 1.0.2 最终版（新增语言卡片、控件改造与机器负载），界面基准使用 `FakeBridge`，不代表所有机器。不提供 ARM64 或 32 位原生构建。CI 工作流已配置，其通过情况以 Actions 实际运行结果为准。
+
 ## [1.0.2] — 2026-12-26
 
 ### 新增
@@ -26,9 +74,9 @@
 - **状态标签差量更新**：状态标签使用固定高度，`RefreshStatus` 只更新文本发生变化的标签；修复透明按钮只在可见性变化时切换，避免每次刷新触发整页布局。
 - **本机基准结果**（Windows 11 专业版 build 26300、12 逻辑核；仅代表本机，界面部分使用 `FakeBridge`）：
   - 切页耗时（1.0.1 每次重建整页 → 1.0.2 命中页面缓存后切换，毫秒/次；1.0.2 为 10 次真实切换均值）：概览 349.7 → 4.539；智能显隐 216.1 → 3.734；外观场景 1093.8 → 5.202；窗口规则 176.4 → 3.233；设置与诊断 932.4 → 5.341。
-  - 概览 ↔ 智能显隐交替切换（含重绘与 `DoEvents`）：18.759 ms/次；`RefreshStatus`：0.0074 ms/次。
+  - 概览 ↔ 智能显隐交替切换（含重绘与 `DoEvents`）：15.375 ms/次；`RefreshStatus`：0.0074 ms/次。
   - 冷构建一页（基准进程禁用后台预热，`Navigate + DoEvents`）：智能显隐 44.85 ms、外观场景 82.47 ms、窗口规则 56.03 ms、设置与诊断 84.50 ms（1.0.1 对应约 235.6 / 1017.4 / 208.0 / 900.9 ms）；正常运行时窗口显示后即后台预热其余页面。
-  - 后台轮询与 1.0.1 基本持平：`WindowsBridge.Tick`（智能模式、外观关闭）0.245 ms/次，`Bar.Scan` 0.554 ms/次。
+  - 后台轮询与 1.0.1 基本持平：`WindowsBridge.Tick`（智能模式、外观关闭）0.211 ms/次，`Bar.Scan` 0.534 ms/次（1.0.1 基线 0.247 / 0.529 ms/次）。
   - 原始报告：`docs/性能基准-1.0.2.txt` 与对照基线 `docs/性能基准-1.0.1.txt`。
 
 ### 验证

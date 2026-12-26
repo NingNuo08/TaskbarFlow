@@ -1,5 +1,5 @@
-来自实际 TaskbarFlow.exe --ui-self-test 的记录（1.0.2，Windows 11 build 26300，隔离图形会话，模拟系统边界）。
-共 72 项 PASS，含 48 项核心断言（核心断言在 --ui-self-test 中也执行，不重复相加）。
+来自实际 TaskbarFlow.exe --ui-self-test 的记录（1.0.3，Windows 11 build 26300，隔离图形会话，模拟系统边界）。
+共 95 项 PASS，含 66 项核心断言（核心断言在 --ui-self-test 中也执行，不重复相加）。
 
 PASS startup command quotes a CJK executable path containing spaces
 PASS invalid startup path
@@ -49,6 +49,24 @@ PASS stale ExplorerTAP module detected by digest
 PASS matching ExplorerTAP module is accepted
 PASS missing ExplorerTAP module file is treated as stale
 PASS unrelated module is ignored
+PASS modal upstream dialog trips the startup watchdog after its grace period
+PASS silent engine startup times out at 15 seconds
+PASS system language is the default
+PASS language preference round-trips
+PASS invalid language rejected
+PASS localization switches UI strings and model names to English
+PASS localization switches back to Chinese
+PASS DPI helper scales custom paint metrics
+PASS single version source reaches the Win32 file version resource
+PASS single version source reaches the assembly version
+PASS HSV to RGB primary colours
+PASS RGB to HSV round-trip for blue
+PASS switch exposes check-button accessibility
+PASS switch default accessibility action toggles it
+PASS themed select box reports combo-box role and selection
+PASS themed slider reports slider role
+PASS themed stepper reports spin-button role
+PASS themed scroll bar reports scroll-bar role
 PASS single visible control center at launch
 PASS overview to visibility control to persisted state
 PASS system fallback switch persists
@@ -60,6 +78,7 @@ PASS preview returns to saved rule set
 PASS add ignore rule through modal and main rules list
 PASS remove rule through main list
 PASS dark theme applies and persists
+PASS theme switch re-themes cached pages in place
 PASS light theme applies
 PASS sidebar quick toggle switches back to dark
 PASS optional startup switch reaches boundary
@@ -67,8 +86,12 @@ PASS startup can be disabled
 PASS invalid advanced change is not applied
 PASS temporary session changes do not overwrite saved preferences
 PASS leaving temporary session commits user settings
+PASS English language applies and persists
+PASS switching to English retitles navigation and window
+PASS switching to Simplified Chinese restores Chinese UI
 PASS repair button appears when an old appearance engine is loaded
-PASS one-click repair restarts Explorer boundary and clears the warning
+PASS asynchronous one-click repair restarts the Explorer boundary off the UI thread and clears the warning
+PASS exit code 1 without a detected conflict still offers the repair button
 PASS close button hides without stopping
 PASS existing panel can be reactivated
 PASS login launch stays quiet with the tray icon disabled

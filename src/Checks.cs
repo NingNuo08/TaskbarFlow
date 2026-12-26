@@ -16,6 +16,7 @@ internal static class Checks {
     public static int Run(string[] args){
       string root=Path.Combine(Path.GetTempPath(),"TaskbarFlow-test-"+Guid.NewGuid().ToString("N"));string report=args.Length>1?Path.GetFullPath(args[1]):Path.Combine(Path.GetTempPath(),"TaskbarFlow-test-report.txt");
       log=new List<string>();int code=0;try{
+        if(args[0]=="--ui-self-test"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);}
         Directory.CreateDirectory(root);Core(root);if(args[0]=="--ui-self-test")Gui(root,report);log.Add("OK. No shell changes, no login entry and no renderer process launched during tests.");
       }catch(Exception e){log.Add(e.ToString());code=1;}finally{try{Directory.Delete(root,true);}catch{}}
       try{File.WriteAllLines(report,log.ToArray());}catch{code=1;}Console.WriteLine(String.Join("\n",log.ToArray()));return code;
@@ -66,9 +67,26 @@ internal static class Checks {
       Yes(!AppearanceService.StaleModule("ExplorerTAP.dll",dll,out expected),"matching ExplorerTAP module is accepted");
       Yes(AppearanceService.StaleModule("ExplorerTAP.dll",Path.Combine(dir,"missing-tap.dll"),out expected),"missing ExplorerTAP module file is treated as stale");
       Yes(!AppearanceService.StaleModule("kernel32.dll",tap,out expected),"unrelated module is ignored");
+      Yes(AppearanceService.StartupBlocked(true,2499)==false&&AppearanceService.StartupBlocked(true,2500),"modal upstream dialog trips the startup watchdog after its grace period");
+      Yes(!AppearanceService.StartupBlocked(false,14999)&&AppearanceService.StartupBlocked(false,15000),"silent engine startup times out at 15 seconds");
+      Yes(p.Language=="system","system language is the default");
+      var localized=new Preferences();localized.Language="en";Yes(Preferences.From(Json.Compact(localized.Export())).Language=="en","language preference round-trips");
+      Reject(delegate{Preferences.From("{\"format\":1,\"language\":\"klingon\",\"appearance\":{}}");},"invalid language rejected");
+      L.Apply("en");Yes(L.S("中文","English")=="English"&&Model.Names[0]=="Desktop"&&Model.ModeNames[1]=="Smart auto-hide","localization switches UI strings and model names to English");
+      L.Apply("zh");Yes(L.S("中文","English")=="中文"&&Model.Names[0]=="桌面","localization switches back to Chinese");
+      float oldScale=Ui.Scale;Ui.Scale=2f;Yes(Ui.S(10)==20&&Ui.S(7)==14,"DPI helper scales custom paint metrics");Ui.Scale=oldScale;
+      Yes(AppInfo.FileVersion=="1.0.3.0"&&System.Diagnostics.FileVersionInfo.GetVersionInfo(System.Windows.Forms.Application.ExecutablePath).FileVersion==AppInfo.FileVersion,"single version source reaches the Win32 file version resource");
+      Yes(typeof(Checks).Assembly.GetName().Version.ToString()==AppInfo.FileVersion,"single version source reaches the assembly version");
+      Yes(ColorPickerDialog.HsvToRgb(0,100,100)==Color.FromArgb(255,255,0,0)&&ColorPickerDialog.HsvToRgb(120,100,100)==Color.FromArgb(255,0,255,0),"HSV to RGB primary colours");
+      int th,tv,ts;ColorPickerDialog.RgbToHsv(Color.FromArgb(255,0,0,255),out th,out ts,out tv);Yes(th>=238&&th<=242&&ts==100&&tv==100,"RGB to HSV round-trip for blue");
+      using(var sw=new SwitchBox("Test switch",false)){var ao=sw.AccessibilityObject;Yes(ao.Role==AccessibleRole.CheckButton&&String.IsNullOrEmpty(ao.Name)==false,"switch exposes check-button accessibility");ao.DoDefaultAction();Yes(sw.Checked,"switch default accessibility action toggles it");}
+      using(var sb=new SelectBox()){sb.SetItems(new[]{"Alpha","Beta","Gamma"});sb.SelectedIndex=1;Yes(sb.AccessibilityObject.Role==AccessibleRole.ComboBox&&sb.SelectedItem=="Beta","themed select box reports combo-box role and selection");}
+      using(var sl=new IosSlider()){Yes(sl.AccessibilityObject.Role==AccessibleRole.Slider,"themed slider reports slider role");}
+      using(var st=new IosStepper()){Yes(st.AccessibilityObject.Role==AccessibleRole.SpinButton,"themed stepper reports spin-button role");}
+      using(var sb=new IosScrollBar()){Yes(sb.AccessibilityObject.Role==AccessibleRole.ScrollBar,"themed scroll bar reports scroll-bar role");}
     }
     static void Gui(string root,string report){
-      Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);var bridge=new FakeBridge();using(var h=new Host(Path.Combine(root,"ui"),bridge,null,true)){
+      var bridge=new FakeBridge();using(var h=new Host(Path.Combine(root,"ui"),bridge,null,true)){
         h.Start(false);Application.DoEvents();Yes(h.Panel.Visible&&h.Panel.Text.Contains("TaskbarFlow"),"single visible control center at launch");
         Click(h.Panel,"quickVisibility");var mode=Need<SelectBox>(h.Panel,"visibilityMode");mode.SelectedIndex=2;
         Yes(h.P.Mode=="shown"&&Preferences.From(Files.Read(h.SettingsPath)).Mode=="shown","overview to visibility control to persisted state");
@@ -86,20 +104,29 @@ internal static class Checks {
         var timer=new System.Windows.Forms.Timer{Interval=60};timer.Tick+=delegate{Form dlg=Application.OpenForms.Cast<Form>().FirstOrDefault(f=>f.Name=="ruleDialog");if(dlg==null)return;timer.Stop();Need<TextBox>(dlg,"matchText").Text="example.exe";Click(dlg,"saveRule");};timer.Start();Click(h.Panel,"addRule");timer.Dispose();
         Yes(Need<ListView>(h.Panel,"ruleList").Items.Count==1&&Json.Compact(h.P.Engine).Contains("example.exe"),"add ignore rule through modal and main rules list");
         var li=Need<ListView>(h.Panel,"ruleList");li.Items[0].Selected=true;li.Select();Application.DoEvents();Click(h.Panel,"deleteRule");Yes(li.Items.Count==0,"remove rule through main list");
-        Click(h.Panel,"nav4");Need<SelectBox>(h.Panel,"themeMode").SelectedIndex=2;Application.DoEvents();Yes(h.P.Theme=="dark"&&Theme.Dark&&Preferences.From(Files.Read(h.SettingsPath)).Theme=="dark","dark theme applies and persists");
+        Click(h.Panel,"nav4");var tm=Need<SelectBox>(h.Panel,"themeMode");tm.SelectedIndex=2;Application.DoEvents();Yes(h.P.Theme=="dark"&&Theme.Dark&&Preferences.From(Files.Read(h.SettingsPath)).Theme=="dark","dark theme applies and persists");Yes(Object.ReferenceEquals(tm,Need<SelectBox>(h.Panel,"themeMode")),"theme switch re-themes cached pages in place");
         Need<SelectBox>(h.Panel,"themeMode").SelectedIndex=1;Application.DoEvents();Yes(h.P.Theme=="light"&&!Theme.Dark,"light theme applies");
         Click(h.Panel,"quickTheme");Yes(h.P.Theme=="dark"&&Theme.Dark,"sidebar quick toggle switches back to dark");
         Need<CheckBox>(h.Panel,"startup").Checked=true;Yes(bridge.Startup,"optional startup switch reaches boundary");Need<CheckBox>(h.Panel,"startup").Checked=false;Yes(!bridge.Startup,"startup can be disabled");
         var bad=new JsonDialog("{}");try{bad.Show(h.Panel);Need<TextBox>(bad,"jsonInput").Text="{\"desktop_appearance\":{\"accent\":\"oops\"}}";Click(bad,"jsonApply");Yes(bad.DialogResult!=DialogResult.OK&&bad.Value==null,"invalid advanced change is not applied");}finally{bad.Dispose();}
         var ss=Need<CheckBox>(h.Panel,"sessionOnly");string before=Files.Read(h.SettingsPath);ss.Checked=true;h.Edit(delegate{h.P.Less=!h.P.Less;});Yes(Files.Read(h.SettingsPath)==before,"temporary session changes do not overwrite saved preferences");ss.Checked=false;Yes(Files.Read(h.SettingsPath)!=before,"leaving temporary session commits user settings");
+        Need<SelectBox>(h.Panel,"themeMode");
+        Need<SelectBox>(h.Panel,"languageMode").SelectedIndex=2;Application.DoEvents();
+        Yes(h.P.Language=="en"&&L.English&&Preferences.From(Files.Read(h.SettingsPath)).Language=="en","English language applies and persists");
+        Yes(Need<Button>(h.Panel,"nav0").Text=="Overview"&&h.Panel.Text.Contains("Taskbar Control Center"),"switching to English retitles navigation and window");
+        Need<SelectBox>(h.Panel,"languageMode").SelectedIndex=1;Application.DoEvents();
+        Yes(h.P.Language=="zh"&&!L.English&&Need<Button>(h.Panel,"nav0").Text=="概览","switching to Simplified Chinese restores Chinese UI");
         Click(h.Panel,"nav0");bridge.NeedsExplorerRestart=true;h.Panel.RefreshStatus();var repair=Need<Button>(h.Panel,"repairAppearance");Yes(repair.Visible,"repair button appears when an old appearance engine is loaded");
-        Click(h.Panel,"repairAppearance");Yes(bridge.RepairCount==1&&!bridge.NeedsExplorerRestart&&!repair.Visible,"one-click repair restarts Explorer boundary and clears the warning");
+        Click(h.Panel,"repairAppearance");WaitFor(delegate{return bridge.RepairCount==1&&!repair.Visible&&h.Panel.Enabled;},4000);Yes(bridge.RepairCount==1&&!bridge.NeedsExplorerRestart&&!repair.Visible&&h.Panel.Enabled,"asynchronous one-click repair restarts the Explorer boundary off the UI thread and clears the warning");
+        bridge.RepairSuggested=true;h.Panel.RefreshStatus();Yes(Need<Button>(h.Panel,"repairAppearance").Visible,"exit code 1 without a detected conflict still offers the repair button");
+        bridge.RepairSuggested=false;h.Panel.RefreshStatus();
         h.Panel.Close();Application.DoEvents();Yes(!h.Panel.Visible&&!h.Closing,"close button hides without stopping");h.Open();Yes(h.Panel.Visible,"existing panel can be reactivated");h.Finish();
       }
       using(var quiet=new Host(Path.Combine(root,"quiet"),new FakeBridge(),null,true)){
         quiet.P.Tray=false;quiet.Start(true);Application.DoEvents();Yes(!quiet.Panel.Visible,"login launch stays quiet with the tray icon disabled");quiet.Open();Yes(quiet.Panel.Visible,"reopening the application remains available without a tray icon");quiet.Finish();
       }
     }
+    static void WaitFor(Func<bool> ok,int timeoutMs){var sw=System.Diagnostics.Stopwatch.StartNew();while(!ok()&&sw.ElapsedMilliseconds<timeoutMs){Application.DoEvents();Thread.Sleep(10);}}
     static bool argsScreenshot(string p){return File.Exists(p+".capture");}
 }
 }

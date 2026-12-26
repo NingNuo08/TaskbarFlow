@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using Map=System.Collections.Generic.Dictionary<string,object>;
 namespace TaskbarFlow {
 internal sealed class ClassicRenderer {
-    internal string State="经典任务栏：待启动";
+    internal string State=L.S("经典任务栏：待启动","Classic taskbar: waiting to start");
     readonly Dictionary<IntPtr,string> applied=new Dictionary<IntPtr,string>();
     readonly Dictionary<IntPtr,bool> peekOriginal=new Dictionary<IntPtr,bool>();
     int cycles;bool conflict;
@@ -32,9 +32,9 @@ internal sealed class ClassicRenderer {
          if(!peekOriginal.ContainsKey(h))peekOriginal[h]=W.IsWindowVisible(h);
          ShowWindow(h,show?8:0);return false;},IntPtr.Zero);}
     public void Tick(Preferences p,List<Bar> bars){
-      if(!p.Appearance){State="已暂停";return;}
+      if(!p.Appearance){State=L.S("已暂停","Paused");return;}
       if(cycles%15==0)conflict=W.MutexExists(AppearanceService.MutexName);
-      if(conflict){if(applied.Count>0)Stop();State="另一个外观工具正在运行，已让出";return;}
+      if(conflict){if(applied.Count>0)Stop();State=L.S("另一个外观工具正在运行，已让出","Another appearance tool is running; yielded");return;}
       IntPtr fg=W.GetForegroundWindow(),fm=W.MonitorFromWindow(fg,2);string fc=W.Class(fg),fp=W.Proc(fg);
       Power ps;bool saving=GetSystemPowerStatus(out ps)&&ps.Energy!=0&&ps.Energy!=255;
       bool taskview=fc=="MultitaskingViewFrame"||fc=="TaskSwitcherWnd";
@@ -61,12 +61,12 @@ internal sealed class ClassicRenderer {
         if(state==0&&(!applied.TryGetValue(b.Handle,out last)||last!=signature))W.PostMessage(b.Handle,0x031A,IntPtr.Zero,IntPtr.Zero);
         Peek(b,Json.Get<bool>(look,"show_peek",true));applied[b.Handle]=signature;
       }
-      cycles=(cycles+1)%120;State=bars.Count==0?"等待 Windows 任务栏":good?"经典外观运行中":"经典外观：Windows 未接受材质设置";
+      cycles=(cycles+1)%120;State=bars.Count==0?L.S("等待 Windows 任务栏","Waiting for the Windows taskbar"):good?L.S("经典外观运行中","Classic appearance running"):L.S("经典外观：Windows 未接受材质设置","Classic appearance: Windows did not accept the material");
     }
     public void Stop(){
         foreach(var pp in peekOriginal)if(W.Class(pp.Key)=="TrayShowDesktopButtonWClass")ShowWindow(pp.Key,pp.Value?8:0);
         foreach(var h in applied.Keys)if(W.IsBar(W.Class(h)))W.PostMessage(h,0x031A,IntPtr.Zero,IntPtr.Zero);
-        peekOriginal.Clear();applied.Clear();State="已暂停";
+        peekOriginal.Clear();applied.Clear();State=L.S("已暂停","Paused");
     }
 }
 }

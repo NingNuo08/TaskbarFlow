@@ -1,0 +1,21 @@
+WindowsBridge.Tick smart (appearance off): 0.365 ms/call avg over 300
+Bar.Scan: 0.866 ms/call avg over 30
+First build (Navigate+DoEvents): page1 Visibility: 84.62 ms | page2 Appearance: 129.40 ms | page3 Rules: 78.56 ms | page4 Settings: 167.28 ms
+Switch to Overview (cached): 6.393 ms/call avg over 10
+Switch to Visibility (cached): 6.797 ms/call avg over 10
+Switch to Appearance (cached): 6.645 ms/call avg over 10
+Switch to Rules (cached): 4.353 ms/call avg over 10
+Switch to Settings (cached): 6.630 ms/call avg over 10
+Last switch breakdown: page4: prep=1.9 hide=0.9 build=0.0 show=4.1 ms
+Scroll step on Settings (layout move, no paint): 1.361 ms/call avg over 200
+Scroll step + paint + DoEvents: 18.587 ms/call avg over 20
+Theme switch (SetTheme + paint): 23.44 ms/call avg over 10
+Alternate Overview/Visibility + paint + DoEvents: 19.725 ms/call avg over 20
+RefreshStatus: 0.0082 ms/call avg over 500
+Host.TickOnce (fake bridge): 0.000 ms/call avg over 50
+layout page0: activeY=0 activeH=515 vscrollVal=0 max=0 visible=False vp={Width=703, Height=567}
+layout page1: activeY=0 activeH=563 vscrollVal=0 max=0 visible=False vp={Width=703, Height=567}
+layout page2: activeY=0 activeH=584 vscrollVal=0 max=17 visible=True vp={Width=703, Height=567}
+layout page3: activeY=0 activeH=495 vscrollVal=0 max=0 visible=False vp={Width=703, Height=567}
+layout page4: activeY=0 activeH=1151 vscrollVal=0 max=584 visible=True vp={Width=703, Height=567}
+CPU: 12 logical cores; CLR 4.0.30319.42000

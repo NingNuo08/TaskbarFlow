@@ -1,9 +1,11 @@
 -nologo
+-codepage:65001
 -target:winexe
 -platform:x64
 -optimize+
 -langversion:5
--win32res:Assets/TaskbarFlow.res
+-win32icon:Assets/TaskbarFlow.ico
+-win32manifest:Assets/TaskbarFlow.manifest
 -resource:Assets/TaskbarFlow.ico,tf.icon
 -r:System.dll
 -r:System.Core.dll

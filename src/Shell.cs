@@ -70,11 +70,11 @@ internal static class W {
         long f=(long)SHAppBarMessage(4,ref a).ToUInt64();if(((f&1)!=0)==b)return;
         if(a.H==IntPtr.Zero)a.H=FindWindowEx(IntPtr.Zero,IntPtr.Zero,"Shell_TrayWnd",null);
         if(a.H==IntPtr.Zero){IntPtr h=IntPtr.Zero;EnumWindows(delegate(IntPtr p,IntPtr d){if(Class(p)=="Shell_TrayWnd"&&(Owner(p)==Owner(GetShellWindow())&&Owner(p)!=0||ExplorerName(Proc(p)))){h=p;return false;}return true;},IntPtr.Zero);a.H=h;}
-        if(a.H==IntPtr.Zero){R rect;if(!TryAppbarRect(out rect))throw new InvalidOperationException("Windows 任务栏尚不可用。");throw new InvalidOperationException("Windows 已返回任务栏位置，但尚未提供其主窗口句柄。不能确认自动隐藏设置。");}
+        if(a.H==IntPtr.Zero){R rect;if(!TryAppbarRect(out rect))throw new InvalidOperationException(L.S("Windows 任务栏尚不可用。","The Windows taskbar is not available yet."));throw new InvalidOperationException(L.S("Windows 已返回任务栏位置，但尚未提供其主窗口句柄。不能确认自动隐藏设置。","Windows returned a taskbar rectangle but no main window handle yet; auto-hide cannot be confirmed."));}
         a.Param=new IntPtr(b?f|1:f&~1L);SHAppBarMessage(10,ref a);
     }
-    internal static bool Animation(){int v;if(!GetSpi(0x1002,0,out v,0))throw new InvalidOperationException("无法读取 Windows 动画设置。");return v!=0;}
-    internal static void Animation(bool b){if(!SetSpi(0x1003,0,b?new IntPtr(1):IntPtr.Zero,3))throw new InvalidOperationException("Windows 未接受动画设置。");}
+    internal static bool Animation(){int v;if(!GetSpi(0x1002,0,out v,0))throw new InvalidOperationException(L.S("无法读取 Windows 动画设置。","Could not read the Windows animation setting."));return v!=0;}
+    internal static void Animation(bool b){if(!SetSpi(0x1003,0,b?new IntPtr(1):IntPtr.Zero,3))throw new InvalidOperationException(L.S("Windows 未接受动画设置。","Windows did not accept the animation setting."));}
     internal static uint Owner(IntPtr h){uint id=0;if(h!=IntPtr.Zero)GetWindowThreadProcessId(h,out id);return id;}
     internal static bool TryAppbarRect(out R r){var a=new Appbar{Size=Marshal.SizeOf(typeof(Appbar))};bool success=SHAppBarMessage(5,ref a).ToUInt64()!=0;r=a.Rect;return success&&r.Rect.Width>0&&r.Rect.Height>0;}
     internal static bool ExplorerName(string name){return String.Equals(name,"explorer",StringComparison.OrdinalIgnoreCase)||String.Equals(name,"explorer.exe",StringComparison.OrdinalIgnoreCase);}
@@ -152,17 +152,17 @@ internal sealed class Bar {
 internal interface ISystemBridge {
     string Running {get;} string Rendering {get;}string RuntimeDetail {get;} bool Startup {get;set;}bool Animations{get;set;}bool AutoHide{get;}
     string SnapshotDetails();int BuildNumber{get;}int Bars{get;} void Tick(Preferences p);void Configure(Preferences p,bool restart);void Stop(Preferences p);void OpenDependencies();void RefreshLook();
-    bool NeedsExplorerRestart{get;} bool RestartExplorerAndRetry(Preferences p);
+    bool NeedsExplorerRestart{get;} bool RepairSuggested{get;} bool RestartExplorerAndRetry(Preferences p);
 }
 internal sealed class FakeBridge : ISystemBridge {
-    public string Running{get{return "模拟任务栏 • 界面测试";}}public string Rendering{get;private set;}public string RuntimeDetail{get{return "模拟系统，不更改真实设置";}}public bool Startup{get;set;}public bool Animations{get;set;}public bool AutoHide{get;set;}public int BuildNumber{get{return 26100;}}public int Bars{get{return 2;}}public string SnapshotDetails(){return "Simulated: no personal window data.";}public string LastJson;public int ConfigureCount;
-    public bool NeedsExplorerRestart{get;set;}public int RepairCount;
-    public void Tick(Preferences p){}public void Configure(Preferences p,bool restart){LastJson=Json.Compact(p.Engine);ConfigureCount++;Rendering=p.Appearance?"运行中":"已暂停";}public void Stop(Preferences p){}public void OpenDependencies(){}public void RefreshLook(){}
-    public bool RestartExplorerAndRetry(Preferences p){RepairCount++;NeedsExplorerRestart=false;Configure(p,true);return true;}
+    public string Running{get{return L.S("模拟任务栏 • 界面测试","Simulated taskbar • UI test");}}public string Rendering{get;private set;}public string RuntimeDetail{get{return L.S("模拟系统，不更改真实设置","Simulated system; real settings are not changed");}}public bool Startup{get;set;}public bool Animations{get;set;}public bool AutoHide{get;set;}public int BuildNumber{get{return 26100;}}public int Bars{get{return 2;}}public string SnapshotDetails(){return "Simulated: no personal window data.";}public string LastJson;public int ConfigureCount;
+    public bool NeedsExplorerRestart{get;set;}public bool RepairSuggested{get;set;}public int RepairCount;
+    public void Tick(Preferences p){}public void Configure(Preferences p,bool restart){LastJson=Json.Compact(p.Engine);ConfigureCount++;Rendering=p.Appearance?L.S("运行中","Running"):L.S("已暂停","Paused");}public void Stop(Preferences p){}public void OpenDependencies(){}public void RefreshLook(){}
+    public bool RestartExplorerAndRetry(Preferences p){RepairCount++;NeedsExplorerRestart=false;RepairSuggested=false;Configure(p,true);return true;}
 }
 internal sealed class WindowsBridge : ISystemBridge {
     readonly string root,session; readonly AppearanceService renderer;readonly ClassicRenderer classic;
-    bool? original; string previousMode="";int count;long fallbackSince;bool? fallbackDesired;bool oldApp;bool adaptiveFallback;string discovery="not yet scanned",fallbackReason=""; readonly Dictionary<IntPtr,PendingVisibility> pending=new Dictionary<IntPtr,PendingVisibility>(); readonly int build; List<Bar> bars=new List<Bar>();string status="正在连接 Explorer";
+    bool? original; string previousMode="";int count;long fallbackSince;bool? fallbackDesired;bool oldApp;bool adaptiveFallback,forceScan;string discovery="not yet scanned",fallbackReason=""; readonly Dictionary<IntPtr,PendingVisibility> pending=new Dictionary<IntPtr,PendingVisibility>(); readonly int build; List<Bar> bars=new List<Bar>();string status=L.S("正在连接 Explorer","Connecting to Explorer");
     readonly Dictionary<IntPtr,HashSet<IntPtr>> retained=new Dictionary<IntPtr,HashSet<IntPtr>>();
     readonly Dictionary<IntPtr,long> lastCommand=new Dictionary<IntPtr,long>(); readonly Stopwatch watch=Stopwatch.StartNew();
     sealed class PendingVisibility{public bool Want;public long Since;}
@@ -171,14 +171,15 @@ internal sealed class WindowsBridge : ISystemBridge {
     public WindowsBridge(string rootDir){root=rootDir;session=Path.Combine(root,"visibility-session.json");build=W.Build();renderer=new AppearanceService(root,build);classic=new ClassicRenderer();
         if(File.Exists(session)){try{var m=Json.Parse(Files.Read(session));if(m.ContainsKey("was_auto")&&m["was_auto"] is bool)original=(bool)m["was_auto"];}catch{}}
     }
-    public int BuildNumber{get{return build;}}public int Bars{get{return bars.Count;}}public string Running{get{return status;}}public string Rendering{get{return build>=22000?renderer.State:classic.State;}}public string RuntimeDetail{get{return build>=22000?renderer.Detail:"经典任务栏由主进程处理；不需要 WinUI 2 运行库。";}}
+    public int BuildNumber{get{return build;}}public int Bars{get{return bars.Count;}}public string Running{get{return status;}}public string Rendering{get{return build>=22000?renderer.State:classic.State;}}public string RuntimeDetail{get{return build>=22000?renderer.Detail:L.S("经典任务栏由主进程处理；不需要 WinUI 2 运行库。","Classic taskbar is handled in-process; no WinUI 2 runtime needed.");}}
     public bool NeedsExplorerRestart{get{return build>=22000&&renderer.Blocked;}}
+    public bool RepairSuggested{get{return build>=22000&&renderer.RepairSuggested;}}
     public bool RestartExplorerAndRetry(Preferences p){
         if(build<22000)return false;
         renderer.Stop();
         if(!W.RestartExplorer(12000))return false;
         Configure(p,true);
-        return !renderer.Blocked;
+        return !renderer.Blocked&&!renderer.RepairSuggested;
     }
     public string SnapshotDetails(){
        var lines=new List<string>{"Dynamic visibility details (no window titles/process paths):","Mode: "+previousMode,"Was auto-hide before control: "+(original.HasValue?original.Value.ToString():"not owned"),"External SmartTaskbar detected: "+oldApp,"Discovery: "+discovery,"Adaptive compatibility: "+adaptiveFallback+"; "+fallbackReason};int i=0;
@@ -190,7 +191,7 @@ internal sealed class WindowsBridge : ISystemBridge {
       get{using(var k=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")){var s=k==null?null:k.GetValue("TaskbarFlow") as string;return String.Equals(s,StartupCommand(),StringComparison.OrdinalIgnoreCase);}}
       set{using(var k=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")){if(value)k.SetValue("TaskbarFlow",StartupCommand(),RegistryValueKind.String);else k.DeleteValue("TaskbarFlow",false);}}
     }
-    internal static string LoginCommandFor(string path){if(String.IsNullOrWhiteSpace(path)||path.IndexOf('"')>=0)throw new ArgumentException("启动路径无效。");return ((char)34)+path+((char)34)+" --tray";}
+    internal static string LoginCommandFor(string path){if(String.IsNullOrWhiteSpace(path)||path.IndexOf('"')>=0)throw new ArgumentException(L.S("启动路径无效。","Invalid startup path."));return ((char)34)+path+((char)34)+" --tray";}
     string StartupCommand(){return LoginCommandFor(System.Windows.Forms.Application.ExecutablePath);}
     public bool Animations{get{return W.Animation();}set{W.Animation(value);}}public bool AutoHide{get{return W.Auto();}}
     void Own(bool value){if(!original.HasValue){original=W.Auto();Files.Write(session,Json.Pretty(Json.MapOf("was_auto",original.Value)));}W.Auto(value);}
@@ -198,11 +199,12 @@ internal sealed class WindowsBridge : ISystemBridge {
     public void Configure(Preferences p,bool restart){if(restart||previousMode!=p.Mode){lastCommand.Clear();retained.Clear();pending.Clear();fallbackDesired=null;adaptiveFallback=false;fallbackReason="";count=0;previousMode=p.Mode;}
         if(p.Mode=="system")Release("restore");
         if(build>=22000)renderer.Configure(p,restart);else classic.Configure(p,restart);Tick(p);}
-    public void OpenDependencies(){string d=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Runtime");if(!Directory.Exists(d))throw new IOException("请完整解压 ZIP；未找到 Runtime 文件夹。");Process.Start(new ProcessStartInfo(d){UseShellExecute=true});}
+    public void OpenDependencies(){string d=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Runtime");if(!Directory.Exists(d))throw new IOException(L.S("请完整解压 ZIP；未找到 Runtime 文件夹。","Extract the full ZIP first; the Runtime folder was not found."));Process.Start(new ProcessStartInfo(d){UseShellExecute=true});}
     public void RefreshLook(){if(build>=22000)renderer.Refresh();else classic.Invalidate();}
     public void Tick(Preferences p){
+      if(forceScan){forceScan=false;count=0;}
       if(count%8==0){
-        bars=Bar.Scan(out discovery);if(bars.Any(b=>b.GeometryOnly)){adaptiveFallback=true;fallbackReason="使用系统确认的任务栏位置";}var handles=new HashSet<IntPtr>(bars.Select(b=>b.Handle));foreach(var k in lastCommand.Keys.ToArray())if(!handles.Contains(k))lastCommand.Remove(k);
+        bars=Bar.Scan(out discovery);if(bars.Any(b=>b.GeometryOnly)){adaptiveFallback=true;fallbackReason=L.S("使用系统确认的任务栏位置","using the system-confirmed taskbar position");}var handles=new HashSet<IntPtr>(bars.Select(b=>b.Handle));foreach(var k in lastCommand.Keys.ToArray())if(!handles.Contains(k))lastCommand.Remove(k);
         foreach(var k in retained.Keys.ToArray())if(!handles.Contains(k))retained.Remove(k);
         foreach(var k in pending.Keys.ToArray())if(!handles.Contains(k))pending.Remove(k);
         if(count%48==0)oldApp=W.MutexExists("{959d3545-aa5c-42a8-a327-6e2c079daa94}")||OtherSmartRunning();
@@ -211,8 +213,8 @@ internal sealed class WindowsBridge : ISystemBridge {
       }
       if(build<22000&&count%4==0)classic.Tick(p,bars);
       count=(count+1)%8000;
-      if(oldApp){status="原 SmartTaskbar 正在运行，显隐已让出";return;}
-      if(bars.Count==0){status="尚未找到 Windows 任务栏；可在设置中保存诊断快照";return;}
+      if(oldApp){status=L.S("原 SmartTaskbar 正在运行，显隐已让出","Original SmartTaskbar is running; visibility yielded");return;}
+      if(bars.Count==0){forceScan=true;status=L.S("尚未找到 Windows 任务栏；可在设置中保存诊断快照","Windows taskbar not found yet; save a diagnostics snapshot in Settings");return;}
       if(p.Mode!="smart"){status=Model.ModeNames[Array.IndexOf(Model.Modes,p.Mode)];return;}
       W.Pt pt;bool havePt=W.GetCursorPos(out pt);IntPtr mouse=havePt?W.WindowFromPoint(pt):IntPtr.Zero,mroot=mouse!=IntPtr.Zero?W.GetAncestor(mouse,2):IntPtr.Zero;
       string mc=W.Class(mroot);IntPtr fg=W.GetForegroundWindow();string fc=W.Class(fg);
@@ -221,7 +223,7 @@ internal sealed class WindowsBridge : ISystemBridge {
       IntPtr fm=W.MonitorFromWindow(fg,2);Rectangle fr=Rectangle.Empty;bool valid=W.Visible(fg)&&W.Frame(fg,out fr);
       bool compat=p.Compat||adaptiveFallback;int show=0,hide=0,hold=0,readable=0;
       foreach(Bar b in bars){
-        if(!b.Read())continue;readable++;
+        if(!b.Read()){forceScan=true;continue;}readable++;
         bool on=(b.Handle!=IntPtr.Zero&&(mouse==b.Handle||mroot==b.Handle))||(havePt&&b.Actual.Contains(pt.X,pt.Y));
         bool same=fm==b.Monitor,intersect=valid&&(Model.Intersects(fr,b.Slot)||(compat&&same&&W.IsZoomed(fg)));
         HashSet<IntPtr> cache;if(!retained.TryGetValue(b.Handle,out cache)){cache=new HashSet<IntPtr>();retained[b.Handle]=cache;}
@@ -235,20 +237,20 @@ internal sealed class WindowsBridge : ISystemBridge {
         bool desired=dir==1;if(desired==b.Shown){pending.Remove(b.Handle);continue;}
         long now=watch.ElapsedMilliseconds,lt;PendingVisibility qv;
         if(!pending.TryGetValue(b.Handle,out qv)||qv.Want!=desired){pending[b.Handle]=new PendingVisibility{Want=desired,Since=now};}
-        else if(PrivateMessageTimedOut(qv.Since,now)){adaptiveFallback=true;fallbackReason="Explorer 未响应该显隐消息";pending.Clear();break;}
+        else if(PrivateMessageTimedOut(qv.Since,now)){adaptiveFallback=true;fallbackReason=L.S("Explorer 未响应该显隐消息","Explorer did not respond to the visibility message");pending.Clear();break;}
         if(lastCommand.TryGetValue(b.Handle,out lt)&&now-lt<240)continue;
-        if(!W.PostMessage(b.Handle,0x05D1,dir==1?new IntPtr(1):IntPtr.Zero,dir==1?b.Monitor:IntPtr.Zero)){adaptiveFallback=true;fallbackReason="Explorer 拒绝显隐消息";pending.Clear();break;}lastCommand[b.Handle]=now;
+        if(!W.PostMessage(b.Handle,0x05D1,dir==1?new IntPtr(1):IntPtr.Zero,dir==1?b.Monitor:IntPtr.Zero)){adaptiveFallback=true;fallbackReason=L.S("Explorer 拒绝显隐消息","Explorer rejected the visibility message");pending.Clear();break;}lastCommand[b.Handle]=now;
       }
-      if(readable==0){status="已发现任务栏，等待有效边框定位";return;}
-      if(adaptiveFallback&&!compat){fallbackDesired=null;status="已自动切换到系统兼容模式；"+fallbackReason;return;}
+      if(readable==0){status=L.S("已发现任务栏，等待有效边框定位","Taskbar found; waiting for a valid rectangle");return;}
+      if(adaptiveFallback&&!compat){fallbackDesired=null;status=L.S("已自动切换到系统兼容模式；","Automatically switched to system compatibility mode; ")+fallbackReason;return;}
       if(compat){
-        if(hold>0){fallbackDesired=null;status="系统兼容模式：保持当前状态";return;}
+        if(hold>0){fallbackDesired=null;status=L.S("系统兼容模式：保持当前状态","System compatibility mode: holding current state");return;}
         bool target=hide>0;long now=watch.ElapsedMilliseconds;
         if(!fallbackDesired.HasValue||fallbackDesired.Value!=target){fallbackDesired=target;fallbackSince=now;}
         else if(now-fallbackSince>=360)Own(target);
-        status=((W.Auto()!=target)?"系统兼容模式：等待 Windows 应用":target?"系统兼容模式：自动隐藏":"系统兼容模式：显示")+(adaptiveFallback?"（"+fallbackReason+"）":"");return;
+        status=(W.Auto()!=target?L.S("系统兼容模式：等待 Windows 应用","System compatibility mode: waiting for Windows to apply"):target?L.S("系统兼容模式：自动隐藏","System compatibility mode: auto-hide"):L.S("系统兼容模式：显示","System compatibility mode: show"))+(adaptiveFallback?L.S("（"," (")+fallbackReason+L.S("）",")"):"");return;
       }
-      status=String.Format("智能避让：显示 {0} · 避让 {1} · 悬停 {2}",show,hide,hold);
+      status=L.F("智能避让：显示 {0} · 避让 {1} · 悬停 {2}","Smart auto-hide: show {0} · hide {1} · hold {2}",show,hide,hold);
     }
     static bool OtherSmartRunning(){foreach(string name in new[]{"SmartTaskbar","SmartTaskbar.Win10"}){var a=Process.GetProcessesByName(name);try{if(a.Length>0)return true;}finally{foreach(var p in a)p.Dispose();}}return false;}
     public void Stop(Preferences p){try{if(build>=22000)renderer.Stop();else classic.Stop();}finally{if(!oldApp)Release(p.OnExit);}}

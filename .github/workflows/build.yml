@@ -1,0 +1,56 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build (offline csc, .NET Framework 4.8 x64)
+        shell: cmd
+        run: src\Build.cmd
+
+      - name: Core self-test (66 assertions)
+        shell: pwsh
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP 'TaskbarFlow-core.txt'
+          $p = Start-Process -FilePath '.\src\TaskbarFlow.exe' -ArgumentList '--self-test', "`"$report`"" -Wait -PassThru
+          if (Test-Path $report) { Get-Content $report }
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: UI self-test (95 assertions, simulated system boundary)
+        shell: pwsh
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP 'TaskbarFlow-ui.txt'
+          $p = Start-Process -FilePath '.\src\TaskbarFlow.exe' -ArgumentList '--ui-self-test', "`"$report`"" -Wait -PassThru
+          if (Test-Path $report) { Get-Content $report }
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Verify version resources match Version.cs
+        shell: pwsh
+        run: |
+          $expected = [regex]::Match((Get-Content -Raw 'src\Version.cs'), 'FileVersion\s*=\s*"([^"]+)"').Groups[1].Value
+          if (-not $expected) { throw 'AppInfo.FileVersion not found in src\Version.cs' }
+          $vi = (Get-Item '.\src\TaskbarFlow.exe').VersionInfo
+          if ($vi.FileVersion -ne $expected -or $vi.ProductVersion -ne $expected) { throw "Version mismatch: expected $expected, got FileVersion=$($vi.FileVersion) ProductVersion=$($vi.ProductVersion)" }
+          $manifest = Get-Content -Raw 'src\Assets\TaskbarFlow.manifest'
+          if ($manifest -notmatch ('assemblyIdentity version="' + [regex]::Escape($expected) + '"')) { throw 'Application manifest identity version is out of sync' }
+          Write-Host "Version OK: $expected"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: ${{ runner.temp }}/TaskbarFlow-*.txt
+          if-no-files-found: ignore

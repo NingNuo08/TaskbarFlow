@@ -3,14 +3,16 @@
 #
 # 目录约定：整理后的源码在 src/（即交付包 Source/TaskbarFlow-source.zip 的内容）。
 #
-# 重要：不要用 *.dll、*.res、*.pri、*.ico、*.manifest、*.jpeg 或 Assets/ 之类的
+# 重要：不要用 *.dll、*.pri、*.ico、*.manifest、*.jpeg 或 Assets/ 之类的
 # 宽泛规则。以下文件是构建必需的资源，必须随源码提交：
 #   * src/Assets/render/TranslucentTB.exe                          （构建输出 *.exe 的唯一例外）
 #   * src/Assets/render/ExplorerHooks.dll、ExplorerTAP.dll、
 #     ProgramLog.dll、Xaml.dll、resources.pri、Assets/SplashScreen*.jpeg
-#   * src/Assets/TaskbarFlow.ico、TaskbarFlow.manifest、TaskbarFlow.res
-# 其中 .res 是 build.rsp 的 -win32res 输入，.dll/.pri/.jpeg 与 TranslucentTB.exe
-# 是嵌入 EXE 的 tf.render.0..7 资源（见 Assets.cs、build.rsp）。
+#   * src/Assets/TaskbarFlow.ico、TaskbarFlow.manifest
+# 其中 .dll/.pri/.jpeg 与 TranslucentTB.exe 是嵌入 EXE 的 tf.render.0..7 资源
+# （见 Assets.cs、build.rsp）；TaskbarFlow.manifest 的身份版本由 sync-version.ps1
+# 在构建时从 Version.cs 同步。1.0.3 起不再使用/存在预编译的 TaskbarFlow.res，
+# 版本资源由 csc 生成。
 # ---------------------------------------------------------------------------
 
 # ---- 构建产物 ----

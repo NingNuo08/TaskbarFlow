@@ -1,5 +1,5 @@
-来自实际 TaskbarFlow.exe --self-test 的记录（1.0.2）。
-共 48 项 PASS。
+来自实际 TaskbarFlow.exe --self-test 的记录（1.0.3）。
+共 66 项 PASS。
 
 PASS startup command quotes a CJK executable path containing spaces
 PASS invalid startup path
@@ -49,4 +49,22 @@ PASS stale ExplorerTAP module detected by digest
 PASS matching ExplorerTAP module is accepted
 PASS missing ExplorerTAP module file is treated as stale
 PASS unrelated module is ignored
+PASS modal upstream dialog trips the startup watchdog after its grace period
+PASS silent engine startup times out at 15 seconds
+PASS system language is the default
+PASS language preference round-trips
+PASS invalid language rejected
+PASS localization switches UI strings and model names to English
+PASS localization switches back to Chinese
+PASS DPI helper scales custom paint metrics
+PASS single version source reaches the Win32 file version resource
+PASS single version source reaches the assembly version
+PASS HSV to RGB primary colours
+PASS RGB to HSV round-trip for blue
+PASS switch exposes check-button accessibility
+PASS switch default accessibility action toggles it
+PASS themed select box reports combo-box role and selection
+PASS themed slider reports slider role
+PASS themed stepper reports spin-button role
+PASS themed scroll bar reports scroll-bar role
 OK. No shell changes, no login entry and no renderer process launched during tests.

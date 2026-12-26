@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting guide (中文)
+    url: https://github.com/NingNuo08/TaskbarFlow/blob/main/docs/故障排查.md
+    about: Start here for "taskbar is not transparent", engine exit code 1, missing runtime and conflict issues.
+  - name: README (English)
+    url: https://github.com/NingNuo08/TaskbarFlow/blob/main/README.en.md
+    about: English overview, build instructions and troubleshooting summary.

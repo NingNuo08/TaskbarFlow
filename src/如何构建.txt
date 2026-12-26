@@ -1,27 +1,35 @@
-TaskbarFlow 1.0.2：源代码和离线构建
+TaskbarFlow 1.0.3：源代码和离线构建
 
 本目录即 GitHub 仓库 src/ 的内容，也对应发布包 Source/TaskbarFlow-source.zip。
-在 Windows 11 x64 上直接运行 Build.cmd 即可生成当前目录的 TaskbarFlow.exe。它调用系统自带的 .NET Framework 4.x 64 位 C# 编译器 csc.exe，不联网、不调用包管理器、不需要还原依赖或另装 Visual Studio，也不修改注册表或安装任何软件。
+在 Windows 11 x64 上直接运行 Build.cmd 即可生成当前目录的 TaskbarFlow.exe。它只调用系统自带的 .NET Framework 4.x 64 位 C# 编译器 csc.exe 与 Windows PowerShell，不联网、不调用包管理器、不需要还原依赖或另装 Visual Studio，也不修改注册表或安装任何软件。
 
-若系统精简掉了 Framework 编译器，可用 Visual Studio 或 .NET Framework 4.x SDK 的 csc，在本目录执行：
+Build.cmd 的步骤：
+  1. 运行 sync-version.ps1：从 Version.cs 的 AppInfo.FileVersion 读取版本号，写入 Assets/TaskbarFlow.manifest 的 assemblyIdentity version，保证清单与版本同源；
+  2. 执行 csc -out:TaskbarFlow.exe @build.rsp。
+
+手动构建（已跳过第 1 步时请确认 Assets/TaskbarFlow.manifest 版本与 Version.cs 一致）：
   csc -out:TaskbarFlow.exe @build.rsp
 （-out 必须放在源文件之前；build.rsp 内已列出全部编译选项、资源与源文件。新增或删除 .cs 文件时请同步修改 build.rsp。）
 
-包含所有新写的 .cs、构建响应文件、可复用 Win32 图标/manifest/资源、官方原生资源及哈希、原版配置架构和自检。仅 Windows 桌面任务栏集成依赖 Windows。
-原生二进制对应 third_party/TranslucentTB-2026.4-source.zip（随附上游完整源码，无改动）；其中有解决方案以及 CONTRIBUTING.md/包管理配置。如果重建原生后端，请按那份源码的开发流程准备相应版本的 Visual Studio、Windows SDK、vcpkg/NuGet。TaskbarFlow 主程序不必先编译原生后端。
+build.rsp 使用 -win32icon:Assets/TaskbarFlow.ico 与 -win32manifest:Assets/TaskbarFlow.manifest；Win32 文件版本资源（VS_VERSION_INFO）由 csc 根据 Version.cs/Program.cs 中的程序集版本属性自动生成，不再使用预编译的 Assets/TaskbarFlow.res。唯一版本源是 Version.cs 的 AppInfo（Version / FileVersion）：程序集版本、Win32 文件版本、清单版本与界面/报告中的版本文字都来自它；升级版本时只改 Version.cs 并重跑 Build.cmd（docs/构建与发布.md 会列出仍需手动同步的发布文本）。
+
+包含所有新写的 .cs、构建响应文件、可复用 Win32 图标/manifest、官方原生资源及哈希、原版配置架构和自检。仅 Windows 桌面任务栏集成依赖 Windows。
+原生二进制对应 third_party/TranslucentTB-2026.4-source.zip（随附上游完整源码，无改动）；如果重建原生后端，请按那份源码的开发流程准备相应版本的 Visual Studio、Windows SDK、vcpkg/NuGet。TaskbarFlow 主程序不必先编译原生后端。
 
 源文件：
-- Program.cs：入口、版本属性、--diagnose/--self-test/--ui-self-test/--bench 分发、单实例、Host 与托盘
-- Panel.cs：控制中心主窗口、五个页面、主题应用与页面缓存
-- Controls.cs：主题配色、轻量 StackPanel/WrapPanel 布局、iOS 风格按钮/开关/下拉框、外观编辑器、品牌标志
-- Dialogs.cs：窗口规则对话框、高级 JSON 对话框
-- Core.cs：配置模型与校验、JSON 读写、颜色解析、显隐决策 Model.Decide
+- Version.cs：GPL 项目版本单一来源 AppInfo（Version/FileVersion）与本地化辅助 L（L.S/L.F）；同时声明目标框架属性
+- Program.cs：入口、--diagnose/--self-test/--ui-self-test/--bench/--shots/--soak 分发、单实例、Host 与托盘、后台轮询线程、异步修复、主题菜单
+- Panel.cs：控制中心主窗口、五个页面、就地主题换肤、页面缓存、自绘滚动与键盘滚动
+- Controls.cs：主题配色、DPI 缩放（Ui.S）、轻量 StackPanel/WrapPanel、iOS 风格自绘按钮/开关/下拉/滑杆/步进器/滚动条/列表、无障碍对象、外观编辑器、品牌标志
+- Dialogs.cs：主题化 MessageDialog、HSV 取色器 ColorPickerDialog、窗口规则对话框 RuleDialog、高级 JSON 对话框 JsonDialog
+- Core.cs：配置模型（含 theme/language）与校验、JSON 读写、颜色解析、显隐决策 Model.Decide、本地化选项数组
 - Shell.cs：Win32 桥、任务栏发现 Bar.Scan、WindowsBridge 显隐/兼容回退、重启资源管理器
-- Renderer.cs：Windows 11 外观服务 AppearanceService（释放/校验/启动原生组件，检测旧组件残留）
+- Renderer.cs：Windows 11 外观服务 AppearanceService（释放/校验/启动原生组件、旧组件残留检测、启动看门狗、退出码 1 修复建议）
 - Classic.cs：Windows 10 经典任务栏兼容路径 ClassicRenderer
-- Checks.cs：--self-test / --ui-self-test
-- Bench.cs：开发用微基准（TaskbarFlow.exe --bench report.txt），不是用户功能
-- Assets.cs / Version.cs：嵌入资源哈希清单与目标框架特性
+- Checks.cs：--self-test（66 项）/ --ui-self-test（95 项，含核心断言）
+- Bench.cs：开发用工具（--bench 微基准、--shots 文档截图、--soak 泄漏浸泡）；不是用户功能
+- Assets.cs：嵌入资源名与 SHA-256 清单；Assets/：图标、manifest、上游原生渲染资源
+- sync-version.ps1：构建前同步清单版本；本目录还含 GPL-3.0.md、SmartTaskbar-MIT.txt、组件归属.txt、TranslucentTB.schema.json
 
 源码声明 .NET Framework 4.8 为目标，使用 -langversion:5（C# 5），不能使用字符串内插、?.、nameof、表达式体成员等更新语法。构建审计使用微软官方 NuGet 包 Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3（官方 NuGet 目录 SHA-512：XWKgyeNadNcTQaIVvQB8BrdCNrEar6fo/de1OdQRZ9HFy0jcBSaM8IV5q64ZampsSnC8AlTsACaGZUuoFw41RA==）。若需要独立于机器安装的 4.8/4.8.1 实现的严格 SDK 编译，使用这个包中的 build/.NETFramework/v4.8 引用程序集，勿引用 Mono 或 .NET Core 的实现 DLL。
 本源码与完整发布包及仓库的 licenses/ 一并分发；原生依赖保留其原始许可。

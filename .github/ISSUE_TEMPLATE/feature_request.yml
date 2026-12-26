@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement for TaskbarFlow
+labels: [ enhancement ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe the problem first, then the proposed solution. TaskbarFlow keeps a local-only, no-admin, no-network-by-default design; proposals that need new runtime dependencies or background network access should explain why they are necessary.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

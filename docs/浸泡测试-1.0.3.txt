@@ -1,0 +1,4 @@
+Soak rounds: 40 theme switches, 200 page navigations
+GDI handles: 55 -> 55 (delta 0)
+USER handles: 191 -> 190 (delta -1)
+Working set MB: 45.9 -> 51.6

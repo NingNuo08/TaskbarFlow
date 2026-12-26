@@ -1,4 +1,4 @@
-TaskbarFlow 1.0.2
+TaskbarFlow 1.0.3
 本交付新增的 TaskbarFlow 主程序及其源代码以 GNU GPL version 3 发布，见本目录 GPL-3.0.md。第三方软件、框架和商标各按原有条款；许可不暗示任何组织背书。本程序无担保。
 
 SmartTaskbar 1.4.5　Copyright (c) 2018–2021 ChanpleCai
