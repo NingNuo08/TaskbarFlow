@@ -1,0 +1,13 @@
+﻿此目录不是另一个应用。此处三个未经修改的 Microsoft x64 框架 AppX 是 Windows 11 原生任务栏外观组件的可选离线依赖，按当前用户安装；很多电脑已安装其中部分或全部。请只按 TaskbarFlow“设置与诊断”显示的缺失项操作。
+
+安装顺序：先 vclibs-uwp-x64.appx（Microsoft.VCLibs.140.00），再 winui-x64.appx（Microsoft.UI.Xaml.2.8）；若诊断也提示 Desktop，则安装 vclibs-desktop-x64.appx（Microsoft.VCLibs.140.00.UWPDesktop）。在 Windows 用“应用安装程序”打开，确认发布者为 Microsoft Corporation。如已安装满足条件的更高版本，无需覆盖。完成后点“重试外观”。若组织策略不允许，请联系本机管理员，不要绕过签名或安全检查。
+若机器上安装了对应的微软 x64 C++ 桌面运行库，程序也会利用它。只要显隐或设置界面正常，缺少上述框架不会阻止使用显隐功能。
+TaskbarFlow 不会自动安装任何包，也不会申请安装驱动。
+
+文件来自 TranslucentTB 上游发布页的 appinstaller 所列 Microsoft 依赖；原包签名内容与清单未改变。签名信任链请在目标 Windows 安装时核验。
+vclibs-uwp-x64.appx       14.0.33519.0
+https://github.com/TranslucentTB/TranslucentTB/releases/download/2024.3/vclibs-uwp-x64.appx
+winui-x64.appx            8.2501.31001.0
+https://github.com/TranslucentTB/TranslucentTB/releases/download/2026.1/winui-x64.appx
+vclibs-desktop-x64.appx   14.0.33728.0
+https://github.com/TranslucentTB/TranslucentTB/releases/download/2024.3/vclibs-desktop-x64.appx

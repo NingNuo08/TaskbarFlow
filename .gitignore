@@ -1,0 +1,79 @@
+# ---------------------------------------------------------------------------
+# TaskbarFlow 仓库忽略规则
+#
+# 目录约定：整理后的源码在 src/（即交付包 Source/TaskbarFlow-source.zip 的内容）。
+#
+# 重要：不要用 *.dll、*.res、*.pri、*.ico、*.manifest、*.jpeg 或 Assets/ 之类的
+# 宽泛规则。以下文件是构建必需的资源，必须随源码提交：
+#   * src/Assets/render/TranslucentTB.exe                          （构建输出 *.exe 的唯一例外）
+#   * src/Assets/render/ExplorerHooks.dll、ExplorerTAP.dll、
+#     ProgramLog.dll、Xaml.dll、resources.pri、Assets/SplashScreen*.jpeg
+#   * src/Assets/TaskbarFlow.ico、TaskbarFlow.manifest、TaskbarFlow.res
+# 其中 .res 是 build.rsp 的 -win32res 输入，.dll/.pri/.jpeg 与 TranslucentTB.exe
+# 是嵌入 EXE 的 tf.render.0..7 资源（见 Assets.cs、build.rsp）。
+# ---------------------------------------------------------------------------
+
+# ---- 构建产物 ----
+*.exe
+# 例外：上游原生渲染器可执行文件是嵌入资源，不是本项目的构建输出
+!src/Assets/render/TranslucentTB.exe
+# 若源码目录暂时沿用交付包的 Source/ 名称，保留下面这条例外（仓库使用 src/ 时无副作用）
+!Source/Assets/render/TranslucentTB.exe
+
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.obj
+obj/
+bin/
+
+# ---- IDE 与用户设置 ----
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ---- 开发暂存目录（不入库） ----
+# 本地开发过程中的工作副本、打包暂存、日志与原始备份都在 .work/ 下，不随仓库分发
+.work/
+
+# ---- 本地运行数据 ----
+# 正常只应存在于 %LOCALAPPDATA%\TaskbarFlow；以下规则防止误提交到仓库
+settings.json
+settings.json.invalid-*
+*.invalid-*
+visibility-session.json
+renderer-2026.4-x64/
+renderer-temp/
+TaskbarFlow-status*.txt
+TaskbarFlow-settings*.json
+TaskbarFlow-system*.txt
+TaskbarFlow-test*/
+TaskbarFlow-bench*.txt
+
+# ---- 发布与打包产物 ----
+# 发布 ZIP、暂存目录、打包脚本输出统一放这些目录，不按 *.zip 一刀切，
+# 避免误伤第三方上游源码归档（如 TranslucentTB-2026.4-source.zip）。
+/release/
+/dist/
+/out/
+/artifacts/
+/build/
+/stage/
+# 发布时在打包目录内生成，随 ZIP 分发，不提交仓库（生成方法见 docs/构建与发布.md）
+/SHA256.txt
+
+# ---- 临时文件 ----
+*.tmp
+*.tmp.*
+*~
+*.bak
+*.orig
+*.rej
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store

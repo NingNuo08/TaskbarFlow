@@ -1,0 +1,52 @@
+来自实际 TaskbarFlow.exe --self-test 的记录（1.0.2）。
+共 48 项 PASS。
+
+PASS startup command quotes a CJK executable path containing spaces
+PASS invalid startup path
+PASS real Windows framework full name parses with net48-compatible overload
+PASS wrong runtime architecture rejected
+PASS obsolete framework package rejected
+PASS Explorer PID identifies tray despite inaccessible process name
+PASS secondary tray matches verified primary PID
+PASS process-name fallback handles exe suffix
+PASS direct shell handle needs corroborating official appbar position
+PASS non-Explorer handle not accepted
+PASS confirmed shell PID avoids process-name fragility
+PASS unresponsive native shell triggers adaptive compatibility only after timeout
+PASS Win64 native MONITORINFO/APPBARDATA/RECT correct ABI size
+PASS reversible defaults
+PASS system theme is the default
+PASS theme preference round-trips
+PASS invalid theme rejected
+PASS seven appearance scenarios including battery saver
+PASS collapsed bottom bar on negative-origin monitor
+PASS top bar normalization
+PASS left bar normalization
+PASS right bar normalization
+PASS touching edges are not overlap
+PASS pointer over bar suppresses hide
+PASS Start/search/preview surface beats overlapping window
+PASS foreground intersects so hide
+PASS retained large window prevents flicker
+PASS desktop reveal
+PASS another monitor does not hide this bar
+PASS no valid window: hold
+PASS RGBA order and alpha
+PASS bad colour
+PASS unknown material
+PASS excessive blur
+PASS malformed ignore rule
+PASS unsupported settings version
+PASS second tray and competing config writers are prevented
+PASS official advanced renderer option survives validated import
+PASS advanced active/inactive rules and CJK survive serialization
+PASS native JSONC configuration migration preserves quoted URLs and existing visibility
+PASS unrelated import
+PASS atomic replacement
+PASS all official renderer resources materialized
+PASS corrupt private renderer cache repaired
+PASS stale ExplorerTAP module detected by digest
+PASS matching ExplorerTAP module is accepted
+PASS missing ExplorerTAP module file is treated as stale
+PASS unrelated module is ignored
+OK. No shell changes, no login entry and no renderer process launched during tests.

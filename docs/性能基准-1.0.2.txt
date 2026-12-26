@@ -1,0 +1,18 @@
+WindowsBridge.Tick smart (appearance off): 0.211 ms/call avg over 300
+Bar.Scan: 0.534 ms/call avg over 30
+First build (Navigate+DoEvents): page1 Visibility: 44.85 ms | page2 Appearance: 82.47 ms | page3 Rules: 56.03 ms | page4 Settings: 84.50 ms
+Switch to Overview (cached): 4.539 ms/call avg over 10
+Switch to Visibility (cached): 3.734 ms/call avg over 10
+Switch to Appearance (cached): 5.202 ms/call avg over 10
+Switch to Rules (cached): 3.233 ms/call avg over 10
+Switch to Settings (cached): 5.341 ms/call avg over 10
+Last switch breakdown: page4: prep=2.4 hide=0.8 build=0.0 show=2.3 ms
+Alternate Overview/Visibility + paint + DoEvents: 15.375 ms/call avg over 20
+RefreshStatus: 0.0074 ms/call avg over 500
+Host.TickOnce (fake bridge): 0.000 ms/call avg over 50
+layout page0: activeY=0 activeH=515 vscrollVal=0 max=0 visible=False vp={Width=703, Height=567}
+layout page1: activeY=0 activeH=563 vscrollVal=0 max=0 visible=False vp={Width=703, Height=567}
+layout page2: activeY=0 activeH=584 vscrollVal=0 max=17 visible=True vp={Width=703, Height=567}
+layout page3: activeY=0 activeH=495 vscrollVal=0 max=0 visible=False vp={Width=703, Height=567}
+layout page4: activeY=0 activeH=1022 vscrollVal=0 max=455 visible=True vp={Width=703, Height=567}
+CPU: 12 logical cores; CLR 4.0.30319.42000

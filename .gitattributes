@@ -1,0 +1,24 @@
+# 换行与二进制属性
+# 默认：由 Git 自动识别文本并规范化换行（工作区检出的换行由 core.autocrlf/系统决定）
+* text=auto
+
+# Windows 脚本：入库规范化，检出时保持 CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Shell 脚本：保持 LF
+*.sh text eol=lf
+
+# 二进制文件：禁止换行转换与文本 diff
+# 基础类型（按任务约定）
+*.png binary
+*.ico binary
+*.zip binary
+*.dll binary
+*.exe binary
+# 同为二进制资源、容易在 Windows 上被误转换的格式
+*.res binary
+*.pri binary
+*.jpeg binary
+*.jpg binary
+*.appx binary

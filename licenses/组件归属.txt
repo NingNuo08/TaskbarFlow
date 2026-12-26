@@ -1,0 +1,15 @@
+TaskbarFlow 1.0.2
+本交付新增的 TaskbarFlow 主程序及其源代码以 GNU GPL version 3 发布，见本目录 GPL-3.0.md。第三方软件、框架和商标各按原有条款；许可不暗示任何组织背书。本程序无担保。
+
+SmartTaskbar 1.4.5　Copyright (c) 2018–2021 ChanpleCai
+显隐行为的设计参考来自用户提供的该版源码，TaskbarFlow 以自己的代码实现，未捆绑原 SmartTaskbar.exe。完整 MIT 声明随附。
+https://github.com/ChanpleCai/SmartTaskbar
+
+TranslucentTB 2026.4　TranslucentTB 作者及贡献者（包括 ethanhs、sylveon、MrAksel、denosawr 等）；上游原图标作者 dAKirby309。TaskbarFlow 主图标由本项目另行绘制。
+Windows 11 专用原生渲染资源来自该版本官方 portable-x64 发布包，未经修改。上游为 GPLv3，完整原始源码随包保留。包含 spdlog、WIL、RapidJSON、Member Thunk 等依赖的上游归属、配置与构建材料见原项目与其依赖清单。
+https://github.com/TranslucentTB/TranslucentTB/releases/tag/2026.4
+https://github.com/TranslucentTB/TranslucentTB/graphs/contributors
+原生发布 ZIP 的 SHA-256：7c0007cc1a1a1f6a3124fee3551fc3653a301d3162aeba78ed9ecf4cdd16aea3
+
+Microsoft.VCLibs / Microsoft.UI.Xaml
+均为 Microsoft Corporation 的独立 Windows 框架包；原始包内发布者、清单和签名不变，不随本项目改许可。来源见 Runtime 的说明。

@@ -1,0 +1,27 @@
+TaskbarFlow 1.0.2：源代码和离线构建
+
+本目录即 GitHub 仓库 src/ 的内容，也对应发布包 Source/TaskbarFlow-source.zip。
+在 Windows 11 x64 上直接运行 Build.cmd 即可生成当前目录的 TaskbarFlow.exe。它调用系统自带的 .NET Framework 4.x 64 位 C# 编译器 csc.exe，不联网、不调用包管理器、不需要还原依赖或另装 Visual Studio，也不修改注册表或安装任何软件。
+
+若系统精简掉了 Framework 编译器，可用 Visual Studio 或 .NET Framework 4.x SDK 的 csc，在本目录执行：
+  csc -out:TaskbarFlow.exe @build.rsp
+（-out 必须放在源文件之前；build.rsp 内已列出全部编译选项、资源与源文件。新增或删除 .cs 文件时请同步修改 build.rsp。）
+
+包含所有新写的 .cs、构建响应文件、可复用 Win32 图标/manifest/资源、官方原生资源及哈希、原版配置架构和自检。仅 Windows 桌面任务栏集成依赖 Windows。
+原生二进制对应 third_party/TranslucentTB-2026.4-source.zip（随附上游完整源码，无改动）；其中有解决方案以及 CONTRIBUTING.md/包管理配置。如果重建原生后端，请按那份源码的开发流程准备相应版本的 Visual Studio、Windows SDK、vcpkg/NuGet。TaskbarFlow 主程序不必先编译原生后端。
+
+源文件：
+- Program.cs：入口、版本属性、--diagnose/--self-test/--ui-self-test/--bench 分发、单实例、Host 与托盘
+- Panel.cs：控制中心主窗口、五个页面、主题应用与页面缓存
+- Controls.cs：主题配色、轻量 StackPanel/WrapPanel 布局、iOS 风格按钮/开关/下拉框、外观编辑器、品牌标志
+- Dialogs.cs：窗口规则对话框、高级 JSON 对话框
+- Core.cs：配置模型与校验、JSON 读写、颜色解析、显隐决策 Model.Decide
+- Shell.cs：Win32 桥、任务栏发现 Bar.Scan、WindowsBridge 显隐/兼容回退、重启资源管理器
+- Renderer.cs：Windows 11 外观服务 AppearanceService（释放/校验/启动原生组件，检测旧组件残留）
+- Classic.cs：Windows 10 经典任务栏兼容路径 ClassicRenderer
+- Checks.cs：--self-test / --ui-self-test
+- Bench.cs：开发用微基准（TaskbarFlow.exe --bench report.txt），不是用户功能
+- Assets.cs / Version.cs：嵌入资源哈希清单与目标框架特性
+
+源码声明 .NET Framework 4.8 为目标，使用 -langversion:5（C# 5），不能使用字符串内插、?.、nameof、表达式体成员等更新语法。构建审计使用微软官方 NuGet 包 Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3（官方 NuGet 目录 SHA-512：XWKgyeNadNcTQaIVvQB8BrdCNrEar6fo/de1OdQRZ9HFy0jcBSaM8IV5q64ZampsSnC8AlTsACaGZUuoFw41RA==）。若需要独立于机器安装的 4.8/4.8.1 实现的严格 SDK 编译，使用这个包中的 build/.NETFramework/v4.8 引用程序集，勿引用 Mono 或 .NET Core 的实现 DLL。
+本源码与完整发布包及仓库的 licenses/ 一并分发；原生依赖保留其原始许可。

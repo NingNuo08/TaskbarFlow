@@ -1,0 +1,11 @@
+WindowsBridge.Tick smart (appearance off): 0.247 ms/call avg over 300
+Bar.Scan: 0.529 ms/call avg over 30
+Navigate(0) 概览: 349.686 ms/call avg over 20 (rebuild only)
+Navigate(1) 智能显隐: 216.079 ms/call avg over 20 (rebuild only)
+Navigate(2) 外观场景: 1093.769 ms/call avg over 20 (rebuild only)
+Navigate(3) 窗口规则: 176.411 ms/call avg over 20 (rebuild only)
+Navigate(4) 设置与诊断: 932.411 ms/call avg over 20 (rebuild only)
+Navigate(2)+paint+DoEvents: 1019.255 ms/call avg over 20
+RefreshStatus: 0.0013 ms/call avg over 500
+Host.TickOnce (fake bridge): 0.000 ms/call avg over 50
+CPU: 12 logical cores; CLR 4.0.30319.42000

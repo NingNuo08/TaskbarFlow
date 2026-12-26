@@ -1,0 +1,76 @@
+来自实际 TaskbarFlow.exe --ui-self-test 的记录（1.0.2，Windows 11 build 26300，隔离图形会话，模拟系统边界）。
+共 72 项 PASS，含 48 项核心断言（核心断言在 --ui-self-test 中也执行，不重复相加）。
+
+PASS startup command quotes a CJK executable path containing spaces
+PASS invalid startup path
+PASS real Windows framework full name parses with net48-compatible overload
+PASS wrong runtime architecture rejected
+PASS obsolete framework package rejected
+PASS Explorer PID identifies tray despite inaccessible process name
+PASS secondary tray matches verified primary PID
+PASS process-name fallback handles exe suffix
+PASS direct shell handle needs corroborating official appbar position
+PASS non-Explorer handle not accepted
+PASS confirmed shell PID avoids process-name fragility
+PASS unresponsive native shell triggers adaptive compatibility only after timeout
+PASS Win64 native MONITORINFO/APPBARDATA/RECT correct ABI size
+PASS reversible defaults
+PASS system theme is the default
+PASS theme preference round-trips
+PASS invalid theme rejected
+PASS seven appearance scenarios including battery saver
+PASS collapsed bottom bar on negative-origin monitor
+PASS top bar normalization
+PASS left bar normalization
+PASS right bar normalization
+PASS touching edges are not overlap
+PASS pointer over bar suppresses hide
+PASS Start/search/preview surface beats overlapping window
+PASS foreground intersects so hide
+PASS retained large window prevents flicker
+PASS desktop reveal
+PASS another monitor does not hide this bar
+PASS no valid window: hold
+PASS RGBA order and alpha
+PASS bad colour
+PASS unknown material
+PASS excessive blur
+PASS malformed ignore rule
+PASS unsupported settings version
+PASS second tray and competing config writers are prevented
+PASS official advanced renderer option survives validated import
+PASS advanced active/inactive rules and CJK survive serialization
+PASS native JSONC configuration migration preserves quoted URLs and existing visibility
+PASS unrelated import
+PASS atomic replacement
+PASS all official renderer resources materialized
+PASS corrupt private renderer cache repaired
+PASS stale ExplorerTAP module detected by digest
+PASS matching ExplorerTAP module is accepted
+PASS missing ExplorerTAP module file is treated as stale
+PASS unrelated module is ignored
+PASS single visible control center at launch
+PASS overview to visibility control to persisted state
+PASS system fallback switch persists
+PASS animation UI uses the system boundary
+PASS page switch reuses cached controls
+PASS scene alpha trackbar changes data
+PASS forced preview does not overwrite persisted scenes
+PASS preview returns to saved rule set
+PASS add ignore rule through modal and main rules list
+PASS remove rule through main list
+PASS dark theme applies and persists
+PASS light theme applies
+PASS sidebar quick toggle switches back to dark
+PASS optional startup switch reaches boundary
+PASS startup can be disabled
+PASS invalid advanced change is not applied
+PASS temporary session changes do not overwrite saved preferences
+PASS leaving temporary session commits user settings
+PASS repair button appears when an old appearance engine is loaded
+PASS one-click repair restarts Explorer boundary and clears the warning
+PASS close button hides without stopping
+PASS existing panel can be reactivated
+PASS login launch stays quiet with the tray icon disabled
+PASS reopening the application remains available without a tray icon
+OK. No shell changes, no login entry and no renderer process launched during tests.
